@@ -209,8 +209,8 @@ Keep `VITE_API_BASE_URL=/api/v1` for local development (Vite proxies `/api` to `
 
 | View | Screenshot |
 | --- | --- |
-| 3D Sign-In Hero | [View Screenshot](docs/screenshot/login.png) |
-| 3D Obsidian Dashboard | [View Screenshot](docs/screenshot/dashboard.png) |
+| Sign-In | [View Screenshot](docs/screenshot/login.png) |
+| Dashboard | [View Screenshot](docs/screenshot/dashboard.png) |
 | CodeZero Code Graph | [View Screenshot](docs/screenshot/code-graph.png) |
 | CodeZero Feature Map | [View Screenshot](docs/screenshot/feature-map.png) |
 | CodeZero Git Tree | [View Screenshot](docs/screenshot/git-tree.png) |

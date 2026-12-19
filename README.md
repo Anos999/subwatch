@@ -202,19 +202,19 @@ Keep `VITE_API_BASE_URL=/api/v1` for local development (Vite proxies `/api` to `
 
 ## Screenshots and Demonstration
 
-* **Live Frontend (Vercel):** `https://subwatch-lake.vercel.app`
-* **Demo Credentials:** `demo@subwatch.app / Demo@1234`
-* **Live API Health (Render):** `https://subwatch-api-0y3p.onrender.com/api/v1/health`
-* **Technical Report:** [docs/SubWatch-Technical-Report.md](https://www.google.com/search?q=docs%2FSubWatch-Technical-Report.md)
+- **Live Frontend (Vercel):** [Open SubWatch Live](https://subwatch-lake.vercel.app)
+- **Demo Credentials:** `demo@subwatch.app` / `Demo@1234`
+- **Live API Health (Render):** [Check API Health](https://subwatch-api-0y3p.onrender.com/api/v1/health)
+- **Technical Report:** [Read Technical Report](docs/SubWatch-Technical-Report.md)
 
 | View | Screenshot |
 | --- | --- |
-| 3D Sign-In Hero | [docs/screenshot/login.png] |
-| 3D Obsidian Dashboard | [docs/screenshot/dashboard.png] |
-| CodeZero Code Graph | [docs/screenshot/code-graph.png] |
-| CodeZero Feature Map | [docs/screenshot/feature-map.png] |
-| CodeZero Git Tree | [docs/screenshot/git-tree.png] |
-| Automated Tests (`8/8`) | [docs/screenshot/tests-passing.png] |
+| 3D Sign-In Hero | [View Screenshot](docs/screenshot/login.png) |
+| 3D Obsidian Dashboard | [View Screenshot](docs/screenshot/dashboard.png) |
+| CodeZero Code Graph | [View Screenshot](docs/screenshot/code-graph.png) |
+| CodeZero Feature Map | [View Screenshot](docs/screenshot/feature-map.png) |
+| CodeZero Git Tree | [View Screenshot](docs/screenshot/git-tree.png) |
+| Automated Tests (`8/8`) | [View Screenshot](docs/screenshot/tests-passing.png) |
 
 ---
 

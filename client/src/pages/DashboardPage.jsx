@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CalendarClock,
@@ -16,6 +16,7 @@ import {
   Settings,
   Sun,
   Trash2,
+  X,
 } from 'lucide-react';
 import { CategoryDonutChart } from '../components/CategoryDonutChart.jsx';
 import { HistoryModal } from '../components/HistoryModal.jsx';
@@ -26,7 +27,13 @@ import { TiltCard } from '../components/TiltCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { api } from '../services/api.js';
-import { CATEGORIES, CATEGORY_COLORS, STATUSES, formatINR, formatShortDate } from '../utils/format.js';
+import {
+  CATEGORIES,
+  CATEGORY_COLORS,
+  STATUSES,
+  formatINR,
+  formatShortDate,
+} from '../utils/format.js';
 
 export function DashboardPage() {
   const { user, logout, updatePreferences } = useAuth();
@@ -37,6 +44,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   const [filters, setFilters] = useState({
     search: '',
@@ -149,11 +157,36 @@ export function DashboardPage() {
     upcomingCount: 0,
   };
 
-  return (
-    <div className="sw-aurora-bg min-h-screen">
-      <div className="sw-grid-overlay" aria-hidden="true" />
+  const timelineItems = summary?.timeline || [];
+  const upcomingRenewals = summary?.upcomingRenewals || [];
+  const categoryBreakdown = summary?.categoryBreakdown || [];
+  const alertWindowDays = summary?.alertWindowDays ?? user?.alertWindowDays ?? 7;
 
-      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/65 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/65">
+  const filteredTimeline = useMemo(() => {
+    if (!selectedCategory) return timelineItems;
+    return timelineItems.filter((item) => item.category === selectedCategory);
+  }, [timelineItems, selectedCategory]);
+
+  const topMonthlySpenders = useMemo(
+    () =>
+      [...timelineItems]
+        .sort((a, b) => b.monthlyEquivalent - a.monthlyEquivalent)
+        .slice(0, 5),
+    [timelineItems]
+  );
+
+  const popoverBase =
+    'pointer-events-none invisible absolute left-0 right-0 top-full z-40 mt-2 origin-top scale-95 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 text-left opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-200 group-hover:visible group-hover:scale-100 group-hover:opacity-100 dark:border-slate-700/80 dark:bg-slate-900/95';
+
+  return (
+      <div className="pw-stage pw-dash-stage min-h-screen">
+    <div className="pw-floor-wrap" aria-hidden="true">
+      <div className="pw-floor-grid" />
+    </div>
+    <div className="pw-dash-orb" aria-hidden="true" />
+
+
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/65 backdrop-blur-xl dark:border-indigo-400/15 dark:bg-[#040405]/75">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-brand-600 to-sky-500 text-white shadow-[0_8px_20px_-6px_rgba(99,102,241,0.65)]">
@@ -219,99 +252,232 @@ export function DashboardPage() {
           </div>
         )}
 
-        {/* 3D Tilt KPI Cards */}
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <TiltCard className="p-5">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Monthly Burn</span>
-              <span className="rounded-lg bg-indigo-500/15 p-1.5 text-indigo-500 dark:text-indigo-300">
-                <IndianRupee className="h-4 w-4" />
-              </span>
+        {/* 3D Tilt KPI Cards with Hover Detail Popovers */}
+        <section className="relative z-20 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {/* Monthly Burn */}
+          <div className="group relative">
+            <TiltCard className="p-5">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold uppercase tracking-wider">Monthly Burn</span>
+                <span className="rounded-lg bg-indigo-500/15 p-1.5 text-indigo-500 dark:text-indigo-300">
+                  <IndianRupee className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {formatINR(kpis.monthlyBurn)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Hover for top spenders
+              </p>
+            </TiltCard>
+            <div className={popoverBase}>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-indigo-500 dark:text-indigo-300">
+                Top Monthly Spenders
+              </p>
+              {topMonthlySpenders.length ? (
+                <ul className="space-y-1.5 text-xs">
+                  {topMonthlySpenders.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium text-slate-700 dark:text-slate-200">
+                        {item.name}
+                      </span>
+                      <span className="shrink-0 font-bold text-slate-900 dark:text-white">
+                        {formatINR(item.monthlyEquivalent)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-500">No active plans yet.</p>
+              )}
             </div>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {formatINR(kpis.monthlyBurn)}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Normalized across cycles
-            </p>
-          </TiltCard>
+          </div>
 
-          <TiltCard className="p-5">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Yearly Proj.</span>
-              <span className="rounded-lg bg-sky-500/15 p-1.5 text-sky-500 dark:text-sky-300">
-                <CalendarClock className="h-4 w-4" />
-              </span>
+          {/* Yearly Projection */}
+          <div className="group relative">
+            <TiltCard className="p-5">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold uppercase tracking-wider">Yearly Proj.</span>
+                <span className="rounded-lg bg-sky-500/15 p-1.5 text-sky-500 dark:text-sky-300">
+                  <CalendarClock className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {formatINR(kpis.yearlyProjection)}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Hover for annual breakdown
+              </p>
+            </TiltCard>
+            <div className={popoverBase}>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-sky-500 dark:text-sky-300">
+                Annual Spend by Category
+              </p>
+              {categoryBreakdown.length ? (
+                <ul className="space-y-1.5 text-xs">
+                  {categoryBreakdown.map((cat) => (
+                    <li key={cat.category} className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{
+                            backgroundColor:
+                              CATEGORY_COLORS[cat.category] || CATEGORY_COLORS.Other,
+                          }}
+                        />
+                        {cat.category}
+                      </span>
+                      <span className="shrink-0 font-bold text-slate-900 dark:text-white">
+                        {formatINR(cat.monthlyAmount * 12)}/yr
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-500">No active categories yet.</p>
+              )}
             </div>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {formatINR(kpis.yearlyProjection)}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              12× active monthly spend
-            </p>
-          </TiltCard>
+          </div>
 
-          <TiltCard className="p-5">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Active Plans</span>
-              <span className="rounded-lg bg-emerald-500/15 p-1.5 text-emerald-500 dark:text-emerald-300">
-                <Layers className="h-4 w-4" />
-              </span>
+          {/* Active Plans */}
+          <div className="group relative">
+            <TiltCard className="p-5">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold uppercase tracking-wider">Active Plans</span>
+                <span className="rounded-lg bg-emerald-500/15 p-1.5 text-emerald-500 dark:text-emerald-300">
+                  <Layers className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {kpis.activeCount}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {kpis.pausedCount} paused · hover for list
+              </p>
+            </TiltCard>
+            <div className={popoverBase}>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-300">
+                Active Subscriptions ({timelineItems.length})
+              </p>
+              {timelineItems.length ? (
+                <ul className="max-h-40 space-y-1.5 overflow-y-auto pr-1 text-xs">
+                  {timelineItems.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium text-slate-700 dark:text-slate-200">
+                        {item.name}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
+                        {item.category}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-500">No active plans yet.</p>
+              )}
             </div>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {kpis.activeCount}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {kpis.pausedCount} paused
-            </p>
-          </TiltCard>
+          </div>
 
-          <TiltCard className="p-5">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-              <span className="text-xs font-semibold uppercase tracking-wider">Due Soon</span>
-              <span className="rounded-lg bg-amber-500/15 p-1.5 text-amber-500 dark:text-amber-300">
-                <AlertTriangle className="h-4 w-4" />
-              </span>
+          {/* Due Soon */}
+          <div className="group relative">
+            <TiltCard className="p-5">
+              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold uppercase tracking-wider">Due Soon</span>
+                <span className="rounded-lg bg-amber-500/15 p-1.5 text-amber-500 dark:text-amber-300">
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {kpis.upcomingCount}
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Within {alertWindowDays} days · hover to view
+              </p>
+            </TiltCard>
+            <div className={popoverBase}>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300">
+                Renewing Within {alertWindowDays} Days
+              </p>
+              {upcomingRenewals.length ? (
+                <ul className="space-y-1.5 text-xs">
+                  {upcomingRenewals.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-slate-800 dark:text-slate-100">
+                          {item.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {item.isOverdue
+                            ? `Overdue ${Math.abs(item.daysUntilRenewal)}d`
+                            : item.daysUntilRenewal === 0
+                            ? 'Due today'
+                            : `In ${item.daysUntilRenewal}d`}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-bold text-slate-900 dark:text-white">
+                        {formatINR(item.amount)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-emerald-600 dark:text-emerald-300">
+                  Nothing due in the next {alertWindowDays} days.
+                </p>
+              )}
             </div>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {kpis.upcomingCount}
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Within {summary?.alertWindowDays ?? user?.alertWindowDays ?? 7} days
-            </p>
-          </TiltCard>
+          </div>
         </section>
 
-        {/* 3D Extruded Donut Chart + 3D Elevated Timeline */}
+        {/* 3D Extruded Donut Chart (clickable drill-down) + Synced Renewal Timeline */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="sw-glass rounded-2xl p-5 sm:p-6">
+          <div className="sw-glass pw-dash-card rounded-2xl p-5 sm:p-6">
             <div className="mb-4">
               <h2 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Spend by Category
+                {selectedCategory ? `${selectedCategory} Breakdown` : 'Spend by Category'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Interactive 3D breakdown — hover a slice or legend item to elevate
+                {selectedCategory
+                  ? 'Hover a plan to elevate — click Back to view all categories'
+                  : 'Click any slice or legend row to drill into its plans & timeline'}
               </p>
             </div>
             <CategoryDonutChart
-              data={summary?.categoryBreakdown || []}
+              data={categoryBreakdown}
               total={kpis.monthlyBurn}
+              timeline={timelineItems}
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
             />
           </div>
 
-          <div className="sw-glass rounded-2xl p-5 sm:p-6">
-            <div className="mb-4">
-              <h2 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Renewal Timeline
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Chronological view of upcoming active renewals
-              </p>
+          <div className="sw-glass pw-dash-card rounded-2xl p-5 sm:p-6">
+            <div className="mb-4 flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  {selectedCategory ? `${selectedCategory} Renewal Timeline` : 'Renewal Timeline'}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {selectedCategory
+                    ? `Showing upcoming active renewals in ${selectedCategory}`
+                    : 'Chronological view of upcoming active renewals'}
+                </p>
+              </div>
+              {selectedCategory && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory(null)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-500/25 dark:text-indigo-300"
+                >
+                  {selectedCategory}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
             </div>
             <div className="max-h-72 overflow-y-auto pr-1">
               <RenewalTimeline
-                items={summary?.timeline || []}
-                alertWindowDays={summary?.alertWindowDays ?? user?.alertWindowDays ?? 7}
+                items={filteredTimeline}
+                alertWindowDays={alertWindowDays}
                 onMarkRenewed={handleMarkRenewed}
                 renewingId={renewingId}
                 layout="vertical"
@@ -321,7 +487,7 @@ export function DashboardPage() {
         </section>
 
         {/* Elevated Glass Subscriptions Table */}
-        <section className="sw-glass rounded-2xl p-5 sm:p-6">
+        <section className="sw-glass pw-dash-card rounded-2xl p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">

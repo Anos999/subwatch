@@ -125,3 +125,214 @@
 .sw-donut-tilt:hover {
   transform: rotateX(18deg) scale(1.03);
 }
+
+/* ===== PeachWeb-inspired 3D Home / Hero Scene ===== */
+.pw-stage {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 22% 45%, rgba(99, 102, 241, 0.16), transparent 62%),
+    radial-gradient(700px 460px at 78% 20%, rgba(14, 165, 233, 0.13), transparent 60%),
+    linear-gradient(180deg, #f8fafc 0%, #eef2ff 55%, #e2e8f0 100%);
+}
+
+.dark .pw-stage {
+  background:
+    radial-gradient(880px 540px at 24% 48%, rgba(99, 102, 241, 0.24), transparent 60%),
+    radial-gradient(700px 460px at 80% 18%, rgba(56, 189, 248, 0.16), transparent 58%),
+    radial-gradient(640px 400px at 50% 95%, rgba(139, 92, 246, 0.14), transparent 65%),
+    #040405;
+}
+
+/* Infinite receding 3D floor grid */
+.pw-floor-wrap {
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46vh;
+  perspective: 520px;
+  overflow: hidden;
+}
+
+.pw-floor-grid {
+  position: absolute;
+  inset: -40% -50% 0 -50%;
+  transform: rotateX(72deg);
+  transform-origin: center top;
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 42%, transparent 96%);
+  animation: pw-grid-drift 18s linear infinite;
+}
+
+.dark .pw-floor-grid {
+  background-image:
+    linear-gradient(to right, rgba(129, 140, 248, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.18) 1px, transparent 1px);
+}
+
+@keyframes pw-grid-drift {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 56px; }
+}
+
+/* Luminous 3D Orb + Gyroscopic Orbital Rings */
+.pw-orb-scene {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.pw-orb-core {
+  position: absolute;
+  inset: 58px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(129, 140, 248, 0.82) 26%,
+    rgba(56, 189, 248, 0.58) 54%,
+    rgba(15, 23, 42, 0.88) 88%
+  );
+  box-shadow:
+    0 0 65px rgba(99, 102, 241, 0.55),
+    0 0 120px rgba(56, 189, 248, 0.3),
+    inset -18px -22px 38px rgba(4, 4, 5, 0.72),
+    inset 10px 12px 26px rgba(255, 255, 255, 0.55);
+  animation: pw-orb-breathe 5.5s ease-in-out infinite;
+}
+
+.pw-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(165, 180, 252, 0.55);
+  box-shadow:
+    0 0 24px rgba(99, 102, 241, 0.35),
+    inset 0 0 16px rgba(56, 189, 248, 0.22);
+  transform-style: preserve-3d;
+}
+
+.pw-ring-1 {
+  animation: pw-spin-1 14s linear infinite;
+}
+
+.pw-ring-2 {
+  inset: 28px;
+  border-color: rgba(56, 189, 248, 0.55);
+  animation: pw-spin-2 19s linear infinite reverse;
+}
+
+.pw-ring-3 {
+  inset: 0px;
+  border-style: dashed;
+  border-color: rgba(196, 181, 253, 0.38);
+  animation: pw-spin-3 26s linear infinite;
+}
+
+.pw-ring-dot {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background: #e0f2fe;
+  box-shadow: 0 0 18px 4px rgba(56, 189, 248, 0.85);
+}
+
+@keyframes pw-orb-breathe {
+  0%, 100% { transform: scale(1) translateY(0px); }
+  50% { transform: scale(1.04) translateY(-8px); }
+}
+
+@keyframes pw-spin-1 {
+  0% { transform: rotateX(68deg) rotateY(14deg) rotateZ(0deg); }
+  100% { transform: rotateX(68deg) rotateY(14deg) rotateZ(360deg); }
+}
+
+@keyframes pw-spin-2 {
+  0% { transform: rotateX(72deg) rotateY(-46deg) rotateZ(0deg); }
+  100% { transform: rotateX(72deg) rotateY(-46deg) rotateZ(360deg); }
+}
+
+@keyframes pw-spin-3 {
+  0% { transform: rotateX(58deg) rotateY(42deg) rotateZ(0deg); }
+  100% { transform: rotateX(58deg) rotateY(42deg) rotateZ(360deg); }
+}
+
+/* Floating glass micro-badges */
+@keyframes pw-float-badge {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+.pw-float-slow {
+  animation: pw-float-badge 5s ease-in-out infinite;
+}
+
+.pw-float-delayed {
+  animation: pw-float-badge 6.2s ease-in-out 1s infinite;
+}
+
+/* ===== PeachWeb 3D Obsidian Dashboard Upgrades ===== */
+.pw-dash-stage {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.pw-dash-stage .pw-floor-wrap {
+  position: fixed;
+  z-index: 0;
+}
+
+.dark .pw-dash-stage {
+  background:
+    radial-gradient(960px 520px at 14% -6%, rgba(99, 102, 241, 0.24), transparent 60%),
+    radial-gradient(780px 460px at 88% 8%, rgba(56, 189, 248, 0.16), transparent 58%),
+    radial-gradient(700px 420px at 50% 98%, rgba(139, 92, 246, 0.15), transparent 64%),
+    #040405;
+}
+
+.pw-dash-orb {
+  pointer-events: none;
+  position: fixed;
+  top: -110px;
+  right: -90px;
+  z-index: 0;
+  width: 360px;
+  height: 360px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(129, 140, 248, 0.34),
+    rgba(56, 189, 248, 0.14) 52%,
+    transparent 74%
+  );
+  filter: blur(28px);
+  animation: pw-orb-breathe 7s ease-in-out infinite;
+}
+
+.dark .pw-dash-card {
+  background: linear-gradient(
+    145deg,
+    rgba(18, 22, 36, 0.78) 0%,
+    rgba(6, 8, 15, 0.82) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    0 26px 60px -22px rgba(0, 0, 0, 0.82),
+    0 10px 26px -14px rgba(99, 102, 241, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.pw-dash-card {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}

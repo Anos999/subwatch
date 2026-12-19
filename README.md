@@ -202,18 +202,19 @@ Keep `VITE_API_BASE_URL=/api/v1` for local development (Vite proxies `/api` to `
 
 ## Screenshots and Demonstration
 
-* **Live Frontend (Vercel):** `<add-your-vercel-url-after-deploy>`
-* **Live API Health (Render):** `<add-your-render-url>/api/v1/health`
+* **Live Frontend (Vercel):** `https://subwatch-lake.vercel.app`
+* **Demo Credentials:** `demo@subwatch.app / Demo@1234`
+* **Live API Health (Render):** `https://subwatch-api-0y3p.onrender.com/api/v1/health`
 * **Technical Report:** [docs/SubWatch-Technical-Report.md](https://www.google.com/search?q=docs%2FSubWatch-Technical-Report.md)
 
 | View | Screenshot |
 | --- | --- |
-| 3D Sign-In Hero |  |
-| 3D Obsidian Dashboard |  |
-| CodeZero Code Graph |  |
-| CodeZero Feature Map |  |
-| CodeZero Git Tree |  |
-| Automated Tests (`8/8`) |  |
+| 3D Sign-In Hero | [docs/screenshot/login.png] |
+| 3D Obsidian Dashboard | [docs/screenshot/dashboard.png] |
+| CodeZero Code Graph | [docs/screenshot/code-graph.png] |
+| CodeZero Feature Map | [docs/screenshot/feature-map.png] |
+| CodeZero Git Tree | [docs/screenshot/git-tree.png] |
+| Automated Tests (`8/8`) | [docs/screenshot/tests-passing.png] |
 
 ---
 

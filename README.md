@@ -205,7 +205,7 @@ Keep `VITE_API_BASE_URL=/api/v1` for local development (Vite proxies `/api` to `
 - **Live Frontend (Vercel):** [Open SubWatch Live](https://subwatch-lake.vercel.app)
 - **Demo Credentials:** `demo@subwatch.app` / `Demo@1234`
 - **Live API Health (Render):** [Check API Health](https://subwatch-api-0y3p.onrender.com/api/v1/health)
-- **Technical Report:** [Read Technical Report](docs/SubWatch-Technical-Report.md)
+- **Technical Report:** [Read Technical Report](/subWatch-technical-report.md)
 
 | View | Screenshot |
 | --- | --- |

@@ -1,4 +1,4 @@
-# SubWatch — 3D Subscription & Renewal Radar
+# SubWatch — Subscription & Renewal Radar
 
 SubWatch is a full-stack **MERN** web application that helps users track recurring INR (`₹`) subscriptions across OTT, Cloud, Software, Fitness, Utilities, and Education. It pairs a layered Express + MongoDB REST API with a PeachWeb-inspired **pure CSS/SVG 3D** React interface so users can spot upcoming renewals early, drill into category spending, and maintain a clean payment history.
 
@@ -205,7 +205,7 @@ Keep `VITE_API_BASE_URL=/api/v1` for local development (Vite proxies `/api` to `
 - **Live Frontend (Vercel):** [Open SubWatch Live](https://subwatch-lake.vercel.app)
 - **Demo Credentials:** `demo@subwatch.app` / `Demo@1234`
 - **Live API Health (Render):** [Check API Health](https://subwatch-api-0y3p.onrender.com/api/v1/health)
-- **Technical Report:** [Read Technical Report](/subWatch-technical-report.md)
+- **Technical Report:** [Read Technical Report](subwatch-technical-report.md)
 
 | View | Screenshot |
 | --- | --- |
